@@ -21,7 +21,7 @@ function run(args, extra = {}) {
 
 try {
   const testFiles = fs.readdirSync(path.join(cwd,'tests')).filter(n=>n.endsWith('.test.ts')).sort().map(n=>path.join(cwd,'tests',n));
-  testFiles.push(...fs.readdirSync(path.join(tool,'tests')).filter(name=>name.endsWith('.test.mjs')).sort().map(name=>path.join(tool,'tests',name)));
+  testFiles.push(...fs.readdirSync(path.join(tool,'tests')).filter(name=>name.endsWith('.case.mjs')).sort().map(name=>path.join(tool,'tests',name)));
   const hook = JSON.stringify('--import='+path.join(tool,'loader.mjs'));
   run(['--test',...testFiles],{KATA_COVERAGE_RUN:raw,NODE_OPTIONS:[env.NODE_OPTIONS,hook].filter(Boolean).join(' ')});
   run([path.join(tool,'report.mjs'),raw,report]);
