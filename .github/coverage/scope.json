@@ -1,0 +1,11 @@
+{
+  "scope": {
+    "src/main.ts": "module",
+    "src/game.ts": "module",
+    "src/render.ts": "module",
+    "src/projection.ts": "module",
+    "src/audio.ts": "module",
+    "src/field-input.ts": "module"
+  },
+  "emitFallback": true
+}
