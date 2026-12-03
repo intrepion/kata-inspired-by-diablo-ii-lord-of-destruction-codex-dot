@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeRelic,newGame,stats} from '../../../src/game.ts';
+import {seedUi} from './saved-ui.fixture.mjs';
+
+test('rekindling a saved keeper preserves gear and applies the gold cost once',async()=>{
+  const prior=newGame(437);
+  Object.assign(prior,{mode:'dead',room:1,hp:0,mana:0,gold:100,flasks:0,xp:17,points:1});
+  prior.rooms[1].visited=true;
+  while(prior.pack.length<12) prior.pack.push(makeRelic(prior,'coat',1));
+  const {get,data,click,state}=seedUi(prior);
+  await import('../../../src/main.ts');
+  assert.match(get('objective').innerHTML,/extinguished/);
+  assert.ok(get('strike').disabled);
+  click(get('relics'));
+  assert.ok(data('equip',prior.pack[0].id).disabled);
+  assert.ok(data('salvage',prior.pack[0].id).disabled);
+  click(get('close-modal'));
+  click(get('skills'));
+  assert.ok(data('learn','edge').disabled);
+  click(get('close-modal'));
+  click(get('retry'));
+  const next=state();
+  assert.equal(next.mode,'town');
+  assert.equal(next.gold,80);
+  assert.equal(next.hp,stats(next).maxHp);
+  assert.equal(next.flasks,3);
+  assert.deepEqual(next.gear,prior.gear);
+  assert.deepEqual(next.pack,prior.pack);
+  assert.equal(next.xp,17);
+  assert.match(get('overlay').innerHTML,/Return to chamber/);
+  click(get('shop'));
+  assert.match(get('shop-note').textContent,/pack is full/i);
+  assert.equal(state().gold,80);
+  assert.deepEqual(state().pack,prior.pack);
+});
