@@ -5,7 +5,9 @@
     "src/render.ts": "module",
     "src/projection.ts": "module",
     "src/audio.ts": "module",
-    "src/field-input.ts": "module"
+    "src/field-input.ts": "module",
+    "scripts/launch.mjs": "module",
+    "scripts/serve.mjs": "module"
   },
   "emitFallback": true
 }
