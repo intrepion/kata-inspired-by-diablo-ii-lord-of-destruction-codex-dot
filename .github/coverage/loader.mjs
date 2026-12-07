@@ -1,18 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {registerHooks,stripTypeScriptTypes} from 'node:module';
 import instrumentLib from 'istanbul-lib-instrument';
 import tsCompiler from 'typescript';
 const cfg=JSON.parse(fs.readFileSync(process.env.KATA_COVERAGE_CONFIG,'utf8'));
-export const files= new Map(Object.entries(cfg.scope).map(([name,format])=>[pathToFileURL(path.resolve(name)).href,{name,format}]));
-const fixtures=new Set((cfg.fixtureSources??[]).map(name=>pathToFileURL(path.resolve(name)).href));
+const root=fileURLToPath(new URL('../..',import.meta.url));
+export const files= new Map(Object.entries(cfg.scope).map(([name,format])=>[pathToFileURL(path.resolve(root,name)).href,{name,format}]));
+const fixtures=new Set((cfg.fixtureSources??[]).map(name=>pathToFileURL(path.resolve(root,name)).href));
 export const zero={};
 const transformed=new Map();
 export function compile(url){
  const {name,format}=files.get(url);
  const ins=instrumentLib.createInstrumenter({esModules:format==='module',parserPlugins:['typescript'],compact:false,coverageGlobalScope:'globalThis',coverageGlobalScopeFunc:false});
- const source=fs.readFileSync(name,'utf8');
+ const source=fs.readFileSync(path.resolve(root,name),'utf8');
  const instrumented=ins.instrumentSync(source,name);
  zero[name]=ins.lastFileCoverage();
  let emitted=instrumented;
@@ -44,5 +45,5 @@ if(process.env.KATA_COVERAGE_RUN){
   return {format:files.get(url).format,source:transformed.get(url),shortCircuit:true};
  }});
  process.on('exit',()=>fs.writeFileSync(path.join(process.env.KATA_COVERAGE_RUN,process.pid+'.json'),JSON.stringify(globalThis.__coverage__??{})));
- if (process.argv[1] && files.get(pathToFileURL(path.resolve(process.argv[1])).href)?.name === 'server.mjs') process.once('SIGTERM',()=>process.exit(0));
+ if (process.argv[1] && files.get(pathToFileURL(fs.realpathSync(process.argv[1])).href)?.name === 'scripts/serve.mjs') process.once('SIGTERM',()=>process.exit(0));
 }
