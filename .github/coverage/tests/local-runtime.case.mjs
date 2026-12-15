@@ -35,6 +35,12 @@ test('the local launcher and server handle startup, reuse and loopback requests'
     await fs.writeFile(path.join(dir, 'dist/index.html'), '<!doctype html><title>Local fixture</title>');
     await fs.writeFile(path.join(dir, 'dist/example.bin'), 'fixture');
     await assert.rejects(launch(), /occupied; no server was changed/);
+    await assert.rejects(exec(process.execPath, ['scripts/serve.mjs'], {
+      cwd: dir,
+      env: { ...process.env, PORT: String(port) },
+      timeout: 3000,
+    }), error=>error.code===1&&/EADDRINUSE/.test(error.stderr));
+    await fs.mkdir(path.join(dir, 'dist/assets'));
     await new Promise((resolve, reject) => reserved.close(error => error ? reject(error) : resolve()));
     reserved = undefined;
 
@@ -60,6 +66,7 @@ test('the local launcher and server handle startup, reuse and loopback requests'
     const missing = await request('/missing');
     assert.equal(missing.status, 404);
     assert.equal(await missing.text(), 'Not found');
+    assert.equal((await request('/assets/')).status, 404, 'directories are not browsed');
     assert.equal((await request('/', 'HEAD')).status, 200);
   } finally {
     if (reserved?.listening) await new Promise(resolve => reserved.close(resolve));

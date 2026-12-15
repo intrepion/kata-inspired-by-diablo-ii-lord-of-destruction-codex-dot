@@ -32,7 +32,11 @@ export function seedUi(initial,{storageBlocked=false}={}){
     addEventListener(name,cb){this.events.set(name,cb);}
     setPointerCapture(id){this.captured=id;}
     getBoundingClientRect(){return {left:0,top:0,width:960,height:600};}
-    querySelectorAll(){return [];}
+    querySelectorAll(selector){
+      return this.id==='modal'&&selector==='button:not(:disabled)'
+        ? this.ids.filter(id=>['close-modal','manual-save'].includes(id)).map(id=>ids.get(id))
+        : [];
+    }
     focus(){document.activeElement=this;}
     getContext(){return new Proxy({}, {get:(o,k)=>o[k]??(
       String(k).startsWith('create')?()=>({addColorStop(){}}):()=>{}
@@ -55,5 +59,6 @@ export function seedUi(initial,{storageBlocked=false}={}){
   };
   const click=b=>{assert.ok(!b.disabled);assert.equal(typeof b.onclick,'function');b.onclick();};
   assert.deepEqual(restore(stored),initial);
-  return {get,data,click,state:()=>restore(stored),event:(n,e)=>win.get(n)(e),moves,frame:t=>frame(t)};
+  return {get,data,click,state:()=>restore(stored),event:(n,e)=>win.get(n)(e),
+    documentEvent:(n,e)=>doc.get(n)(e),pointer:(id,n,e)=>get(id).events.get(n)(e),moves,frame:t=>frame(t)};
 }

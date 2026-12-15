@@ -38,3 +38,17 @@ test('restore validates enemies, drops and hazards without discarding allowed ru
   assert.equal(restore(serialize(sample)),null,name);
  }
 });
+
+test('restore rejects non-object saves and checks each drop and hazard component',()=>{
+  for(const input of ['null','false','12','"town"']) assert.equal(restore(input),null,input);
+  const invalid=[
+    (room,relic)=>room.drops.push({x:50,y:-1,relic}),
+    (room,relic)=>room.drops.push({x:50,y:50,relic:{...relic,value:-1}}),
+    room=>room.dangers.push({x:-1,y:50,radius:42,timer:0.5,damage:2}),
+  ];
+  for(const mutate of invalid) {
+    const save=newGame(21);
+    mutate(save.rooms[0],save.gear.weapon);
+    assert.equal(restore(serialize(save)),null);
+  }
+});
